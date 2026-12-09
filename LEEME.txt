@@ -1,0 +1,19 @@
+Simulador de crédito v5 - cómo actualizarlo en GitHub Pages
+
+NOVEDADES
+- Pestaña "Mis créditos": registra tus créditos vigentes y tus pagos extraordinarios (prima, cesantías...).
+- Pestaña "Asesor": te pregunta el ahorro permanente, aplica las bandas de Amigotex y compara:
+  seguir como vas, acelerar sin refinanciar, compra parcial y compra total. Recomienda solo la de mayor ahorro neto.
+- Simulador y Refinanciar pueden cargar un crédito guardado y las tasas Amigotex.
+- Sincronización entre dispositivos con cuenta (correo + clave), en tu proyecto Supabase existente
+  (tabla nueva credito_sync, cada usuario solo ve sus datos).
+
+ACTUALIZAR TU APP
+1. Entra a tu repositorio CREDITO en github.com.
+2. Add file > Upload files: sube index.html, engine.js (NUEVO), service-worker.js, manifest.json
+   y la carpeta icons. Commit changes.
+3. Espera 1-2 minutos y abre tu link. Si ves la versión vieja, cierra y vuelve a abrir la app.
+4. En "Sincronización entre dispositivos" toca Crear cuenta (llega un correo de confirmación),
+   confirma, y toca Entrar. Repite Entrar en tus otros dispositivos con el mismo correo y clave.
+
+Antes de actualizar, copia tu respaldo actual (sección Respaldo) por seguridad.

@@ -54,7 +54,7 @@ input,select{width:100%;background:var(--bg);border:1px solid var(--bd);border-r
 .win{background:var(--soft);border-radius:16px;padding:14px;margin-top:12px;font-weight:700}
 .win b{color:var(--ok)}
 .tw{overflow-x:auto;margin-top:6px}
-.tw table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:380px}
+.tw table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:300px}
 .tw th,.tw td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
 .tw th{color:var(--mu);font-size:11px;text-transform:uppercase}
 .lg{display:flex;gap:14px;font-size:12.5px;color:var(--mu);margin-top:6px;flex-wrap:wrap}
@@ -73,15 +73,81 @@ svg{width:100%;height:auto;display:block}
 .vd b.t{display:block;font-size:18px;margin-bottom:4px}
 textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px;min-height:110px;font-size:12px;margin-top:10px;color:inherit;font-family:inherit}
 .row .btn{margin-top:0;width:auto;flex:1}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 10px;border-radius:20px;background:var(--soft);color:var(--mu);margin:0 0 10px}
+.pill.on{color:var(--ok)}
+.tabs button{padding:9px 4px;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--tx)}.chk input{width:auto}
+.cr{margin-bottom:10px;cursor:pointer;padding-top:14px}
+.crh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.crh b{font-size:16px;margin-right:auto}
+.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px;background:var(--soft);color:var(--ac)}.tag.warn{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#b45309}
+.crg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:10px 0}.crg div{display:flex;flex-direction:column}.crg b{font-size:15px}
+.opt{border:1px solid var(--bd);border-radius:16px;padding:12px;margin-top:12px}.opt.best{border:2px solid var(--ok)}
+.opt .cmp td{font-size:13px}.opt .cmp td:last-child{text-align:right}
+tr.hl td{background:var(--soft);font-weight:800}
+.xv{width:110px;padding:8px 10px}.bi{width:90px;padding:6px 8px;text-align:right}
+a{color:var(--ac)}
+details summary{cursor:pointer;margin:6px 0}
 </style>
-</head>
+
 <body>
 <main>
 <h1>Simulador de crédito</h1>
-<p class="sub">Calcula tu cuota, compara abonos a capital y mira si te conviene refinanciar.</p>
-<div class="tabs"><button id="tb1" class="on" onclick="tabS('s')">Simulador</button><button id="tb2" onclick="tabS('r')">Refinanciar</button></div>
+<p class="sub">Tus créditos, el asesor de compra de cartera Amigotex y simulaciones.</p>
+<span class="pill" id="pill"></span>
+<div class="tabs"><button id="tb3" onclick="tabS('c')">Mis créditos</button><button id="tb4" onclick="tabS('a')">Asesor</button><button id="tb1" onclick="tabS('s')">Simulador</button><button id="tb2" onclick="tabS('r')">Refinanciar</button></div>
+<div id="v3" class="hid">
+<h2>Mis créditos vigentes</h2>
+<div id="crl"></div>
+<button class="btn alt" onclick="edCr(-1)">+ Agregar crédito</button>
+<section class="card hid" id="crf" style="margin-top:12px">
+<label for="c_n">Nombre</label><input id="c_n" maxlength="40" placeholder="Ej. Libranza Bancolombia">
+<div class="row"><div style="flex:1"><label for="c_e">Entidad</label><input id="c_e" maxlength="30" placeholder="Ej. Bancolombia"></div><div style="flex:1"><label for="c_pg">Pagaré / número</label><input id="c_pg" maxlength="20"></div></div>
+<label for="c_l">Línea</label>
+<select id="c_l"><option value="ordinario">Ordinario</option><option value="vivienda">Vivienda</option><option value="libranza">Libranza / consumo</option><option value="libre">Libre inversión</option><option value="vehiculo">Vehículo</option><option value="credimpuesto">Credimpuesto</option><option value="tarjeta">Tarjeta de crédito</option><option value="otro">Otro</option></select>
+<label class="chk"><input type="checkbox" id="c_a"> Es un crédito de Amigotex</label>
+<div class="row"><div style="flex:1"><label for="c_s">Saldo (COP)</label><input id="c_s" inputmode="numeric"></div><div style="flex:1"><label for="c_f">Fecha del saldo</label><input id="c_f" type="date"></div></div>
+<label for="c_t">Tasa % E.A.</label><input id="c_t" inputmode="decimal" placeholder="Ej. 12,68">
+<label for="c_p">Periodicidad de pago</label><select id="c_p"><option value="m">Mensual</option><option value="q">Quincenal</option></select>
+<label for="c_c">Cuota por periodo, sin seguros (COP)</label><input id="c_c" inputmode="numeric">
+<div class="row"><div style="flex:1"><label for="c_tt">Plazo total (cuotas)</label><input id="c_tt" inputmode="numeric"></div><div style="flex:1"><label for="c_pd">Cuotas pagadas</label><input id="c_pd" inputmode="numeric"></div></div>
+<div class="row"><div style="flex:1"><label for="c_sg">Seguro mensual (COP)</label><input id="c_sg" inputmode="numeric"></div><div style="flex:1"><label for="c_ab">Abono extra mensual (COP)</label><input id="c_ab" inputmode="numeric"></div></div>
+<div class="row" style="margin-top:14px"><button class="btn" onclick="svCr()">Guardar</button><button class="btn alt" onclick="cxCr()">Cancelar</button></div>
+<button class="btn alt hid" id="c_del" style="color:var(--bad)" onclick="dlCr()">Eliminar este crédito</button>
+<p class="msg" id="c_m"></p>
+</section>
+<h2>Pagos extraordinarios planeados</h2>
+<section class="card">
+<div id="exl"></div>
+<div class="row" style="margin-top:12px"><select id="x_t" style="flex:1.2"><option value="prima">Prima</option><option value="cesantias">Cesantías</option><option value="intces">Intereses de cesantías</option><option value="otro">Otro pago extra</option></select><select id="x_m" style="flex:1"></select></div>
+<div class="row" style="margin-top:8px"><input id="x_v" inputmode="numeric" placeholder="Valor (COP)" style="flex:1"><select id="x_d" style="flex:1.3"></select></div>
+<button class="btn alt" onclick="addEx()">+ Agregar pago extraordinario</button>
+<p class="msg">Se repiten cada año en el mes indicado. Las cesantías por ley solo pueden ir a vivienda o educación: la app no las aplica a créditos de consumo.</p>
+</section>
+</div>
+<div id="v4" class="hid">
+<h2>1 · Ahorro permanente (base de las bandas)</h2>
+<section class="card">
+<label for="a_v">¿En cuánto está hoy tu ahorro permanente?</label>
+<input id="a_v" inputmode="numeric">
+<p class="msg" id="a_last"></p>
+<label for="a_i">Incremento mensual del ahorro (COP)</label>
+<input id="a_i" inputmode="numeric">
+<button class="btn" onclick="cfAh()">Confirmar valor y calcular</button>
+</section>
+<h2>2 · Tasas y condiciones Amigotex</h2>
+<section class="card">
+<p class="msg" style="margin-top:12px">Crédito Ordinario por veces ahorro. Fuente: portafolio de crédito Amigotex (Junta 30-oct-2025, vigente nov-2025). <a href="https://amigotex.com/credito/" target="_blank" rel="noopener">Ver página</a>. Edita si cambian.</p>
+<div id="bdl"></div>
+<label for="g_f">Fecha de las tasas</label><input id="g_f" maxlength="20">
+<div class="row"><div style="flex:1"><label for="g_pl">Plazo del nuevo crédito (meses, máx. 72)</label><input id="g_pl" inputmode="numeric"></div><div style="flex:1"><label for="g_c">Descuento / costo (% del monto)</label><input id="g_c" inputmode="decimal"></div></div>
+<label for="g_s">Seguro del crédito Amigotex (% mensual del saldo)</label><input id="g_s" inputmode="decimal" placeholder="0 si no cobran o ya está incluido">
+<details style="margin-top:12px"><summary class="msg">Otras líneas Amigotex (referencia)</summary><div id="lnl"></div></details>
+</section>
+<div id="adv"><div class="empty">Confirma tu ahorro permanente para ver el análisis.</div></div>
+</div>
 <div id="v1">
 <section class="card">
+<select id="ld1" onchange="loadSim(this.value)" style="margin-top:12px" aria-label="Cargar crédito guardado"></select>
 <label for="m">Monto a prestar (COP)</label>
 <input id="m" inputmode="numeric" placeholder="Ej. 50.000.000">
 <label for="t">Tasa de interés</label>
@@ -126,6 +192,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 <div id="v2" class="hid">
 <h2>Tu crédito actual</h2>
 <section class="card">
+<select id="ld2" onchange="loadRef(this.value)" style="margin-top:12px" aria-label="Cargar crédito guardado"></select>
 <label for="rm">Monto original del crédito (COP)</label>
 <input id="rm" inputmode="numeric" placeholder="Ej. 100.000.000">
 <label for="rt">Tasa de interés actual</label>
@@ -141,6 +208,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 </section>
 <h2>Crédito nuevo para refinanciar</h2>
 <section class="card">
+<select id="ldt" onchange="loadTasa(this.value)" style="margin-top:12px" aria-label="Usar tasa Amigotex"></select>
 <label for="nt">Tasa de interés del nuevo crédito</label>
 <div class="row"><input id="nt" inputmode="decimal" placeholder="Ej. 16"><select id="ntt" aria-label="Tipo de tasa nueva"><option value="ea">% E.A. (efectiva anual)</option><option value="mv">% mensual</option></select></div>
 <label for="np">Plazo del nuevo crédito</label>
@@ -155,6 +223,16 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 </section>
 <div id="rr"></div>
 </div>
+<h2>Sincronización entre dispositivos</h2>
+<section class="card">
+<div id="sy_in"><label for="sy_e">Correo</label><input id="sy_e" type="email" autocomplete="username" inputmode="email">
+<label for="sy_p">Clave (mínimo 6 caracteres)</label><input id="sy_p" type="password" autocomplete="current-password">
+<div class="row" style="margin-top:14px"><button class="btn" onclick="login(false)">Entrar</button><button class="btn alt" onclick="login(true)">Crear cuenta</button></div>
+<button class="btn alt" onclick="forgot()">Olvidé mi clave</button></div>
+<div id="sy_out" class="hid"><p style="margin:14px 0 0">Conectado como <b id="sy_u"></b></p><div class="row" style="margin-top:12px"><button class="btn" onclick="syncNow()">Sincronizar ahora</button><button class="btn alt" onclick="logout()">Salir</button></div></div>
+<p class="msg" id="sy_m"></p>
+<p class="msg">Entra con el mismo correo y clave en tu celular y en tu computador. Cada cambio se guarda en tu dispositivo y se sube a la nube; al abrir la app en otro equipo se trae la versión más reciente. Funciona sin internet y sincroniza al reconectar.</p>
+</section>
 <h2>Exportar a Excel</h2>
 <section class="card">
 <p class="msg" style="margin-top:12px">Toca un botón: el texto se copia y lo pegas en la celda A1 de Excel o Google Sheets. Las columnas quedan separadas solas.</p>
@@ -166,19 +244,25 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 </section>
 <h2>Respaldo</h2>
 <section class="card">
-<p class="msg" style="margin-top:12px">Tus datos viven solo en este dispositivo. Copia el respaldo y guárdalo en Notas o en tu correo. Para restaurar, pega el texto en el cuadro y toca Restaurar.</p>
+<p class="msg" style="margin-top:12px">Copia extra de seguridad, además de la nube. Copia el respaldo y guárdalo en Notas o en tu correo. Para restaurar, pega el texto en el cuadro y toca Restaurar.</p>
 <textarea id="bk" aria-label="Respaldo"></textarea>
 <div class="row" style="margin-top:12px"><button class="btn" onclick="cpb()">Copiar respaldo</button><button class="btn alt" onclick="imb()">Restaurar</button></div>
 <p class="msg" id="bm"></p>
 </section>
 </main>
+<script src="engine.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
-var ST={m:"",t:"",tt:"ea",p:"",pu:"meses",sg:[],ef:"plazo",ab:[],sv:[],r:{},tab:"s"},ALL=false;
+function defST(){return{m:"",t:"",tt:"ea",p:"",pu:"meses",sg:[],ef:"plazo",ab:[],sv:[],r:{},_ts:0}}
+var ST=defST(),ALL=false,UI={tab:"c"},SAVED="",QUIET=true;
 try{var raw=localStorage.getItem("credito-v1");if(raw)ST=Object.assign(ST,JSON.parse(raw))}catch(x){}
+try{UI=Object.assign(UI,JSON.parse(localStorage.getItem("credito-ui")||"{}"))}catch(x){}
+if(ST.tab){delete ST.tab}
 function nsg(x){if(Array.isArray(x))return x;var v=Number(digits(x));return v?[{n:"Seguros y otros cobros",t:"f",v:v}]:[]}
-ST.sg=nsg(ST.sg);ST.sv.forEach(function(s){s.sg=nsg(s.sg)});
-function save(){try{localStorage.setItem("credito-v1",JSON.stringify(ST))}catch(x){}try{$("bk").value=JSON.stringify(ST)}catch(x){}}
+function norm(){ST.sg=nsg(ST.sg);ST.ab=Array.isArray(ST.ab)?ST.ab:[];ST.sv=Array.isArray(ST.sv)?ST.sv:[];ST.sv.forEach(function(s){s.sg=nsg(s.sg)});ST.r=ST.r||{};seed()}
+norm();
+function cmpJ(){var c=Object.assign({},ST);delete c._ts;return JSON.stringify(c)}
+function save(){var j=cmpJ();if(j!==SAVED){SAVED=j;if(!QUIET)ST._ts=Date.now();try{localStorage.setItem("credito-v1",JSON.stringify(ST))}catch(x){}if(!QUIET)schedPush()}try{$("bk").value=JSON.stringify(ST)}catch(x){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var NF=new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0});
 function M$(n){return NF.format(Math.round(n))}
@@ -253,9 +337,10 @@ return"<div style='margin-top:14px'>"+r("Intereses a pagar",b.ti,w.ti,M$)+"<div 
 var LAST=null,LASTR=null;
 var RIDS=["rm","rt","rtt","rp","rpu","rk","rs","rb","nt","ntt","np","npu","ns","nc","npn"];
 function rest(S,i,cu,seg){var bal=S,m=0,ti=0,ts=0,tp=0,rows=[];while(bal>0.5&&m<600){m++;var it=bal*i,cap=Math.min(Math.max(cu-it,0.01),bal);bal-=cap;rows.push({m:m,bal:Math.max(0,bal)});ti+=it;ts+=seg;tp+=it+cap+seg}return{n:m,ti:ti,ts:ts,tp:tp,rows:rows,cu:cu+seg}}
-function tabS(t){ST.tab=t;save();$("v1").className=t==="s"?"":"hid";$("v2").className=t==="r"?"":"hid";$("tb1").className=t==="s"?"on":"";$("tb2").className=t==="r"?"on":"";window.scrollTo(0,0)}
-function fillR(){RIDS.forEach(function(k){$(k).value=ST.r[k]!=null?ST.r[k]:""})}
-function rinit(){fillR();["rm","rs","rb","ns","nc"].forEach(function(k){$(k).addEventListener("input",function(){this.value=dots(this.value)})});RIDS.forEach(function(k){$(k).addEventListener("input",rcalc);$(k).addEventListener("change",rcalc)});tabS(ST.tab||"s");rcalc()}
+var TABS={c:["v3","tb3"],a:["v4","tb4"],s:["v1","tb1"],r:["v2","tb2"]};
+function tabS(t){if(!TABS[t])t="c";UI.tab=t;try{localStorage.setItem("credito-ui",JSON.stringify(UI))}catch(x){}for(var k in TABS){$(TABS[k][0]).className=k===t?"":"hid";$(TABS[k][1]).className=k===t?"on":""}window.scrollTo(0,0)}
+function fillR(){RIDS.forEach(function(k){if(ST.r[k]!=null&&ST.r[k]!=="")$(k).value=ST.r[k];else if($(k).tagName!=="SELECT")$(k).value=""})}
+function rinit(){fillR();["rm","rs","rb","ns","nc"].forEach(function(k){$(k).addEventListener("input",function(){this.value=dots(this.value)})});RIDS.forEach(function(k){$(k).addEventListener("input",rcalc);$(k).addEventListener("change",rcalc)});tabS(UI.tab||"c");rcalc()}
 function mo(p,u){var x=parseFloat(String($(p).value).replace(",","."));return Math.round($(u).value==="años"?x*12:x)}
 function chart2(S,a,b,N){var W=320,H=170,L=6,R=6,T=10,B=22,iw=W-L-R,ih=H-T-B,X=function(m){return L+iw*m/N},Y=function(v){return T+ih*(1-v/S)};
 var pth=function(s){var d="M"+X(0)+" "+Y(S);s.rows.forEach(function(r){d+=" L"+X(r.m).toFixed(1)+" "+Y(r.bal).toFixed(1)});return d};
@@ -307,13 +392,170 @@ var cn=ST.ef==="cuota"?w.cuEnd:b.cu0;
 T=["Concepto\tSin abonos\tCon abonos","Plazo (meses)\t"+b.n+"\t"+w.n,"Cuota sin seguros\t"+rd(b.cu0)+"\t"+rd(cn),"Intereses\t"+rd(b.ti)+"\t"+rd(w.ti),"Seguros y cobros\t"+rd(b.ts)+"\t"+rd(w.ts),"Abonos extra\t0\t"+rd(w.te),"Total pagado\t"+rd(b.tp)+"\t"+rd(w.tp),"Ahorro en intereses\t\t"+rd(b.ti-w.ti),"Meses menos\t\t"+(b.n-w.n),"","Abonos\tMonto\tMes\tHasta el mes"].concat(ST.ab.map(function(a){return(a.t==="u"?"Único":"Cada mes")+"\t"+a.v+"\t"+a.m+"\t"+(a.h||"")})).join("\n");cpx(T)}
 function cpb(){var t=$("bk");t.value=JSON.stringify(ST);t.select();try{navigator.clipboard.writeText(t.value)}catch(x){try{document.execCommand("copy")}catch(y){}}$("bm").textContent="Respaldo copiado."}
 function imb(){try{var d=JSON.parse($("bk").value);if(!d||typeof d!=="object"||!Array.isArray(d.ab)||!Array.isArray(d.sv))throw 0;
-ST=Object.assign({m:"",t:"",tt:"ea",p:"",pu:"meses",sg:[],ef:"plazo",ab:[],sv:[],r:{},tab:"s"},d);ST.sg=nsg(ST.sg);ST.sv.forEach(function(s){s.sg=nsg(s.sg)});ST.r=ST.r||{};
-save();fill();fillR();tabS(ST.tab||"s");rcalc();$("bm").textContent="Respaldo restaurado."}catch(x){$("bm").textContent="El texto no es un respaldo válido."}}
+if(!confirm("¿Restaurar este respaldo? Reemplaza los datos actuales de la app"+(SS?" y de la nube":"")+"."))return;
+try{localStorage.setItem("credito-v1-prev",JSON.stringify(ST))}catch(x){}
+ST=Object.assign(defST(),d);delete ST.tab;norm();SAVED="";save();refreshAll();$("bm").textContent="Respaldo restaurado."}catch(x){$("bm").textContent="El texto no es un respaldo válido."}}
+/* ===== v5: créditos vigentes, asesor Amigotex, sincronización ===== */
+var LINEAS={ordinario:"Ordinario",vivienda:"Vivienda",libranza:"Libranza / consumo",libre:"Libre inversión",vehiculo:"Vehículo",credimpuesto:"Credimpuesto",tarjeta:"Tarjeta",otro:"Otro"};
+var MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+var XT={prima:"Prima",cesantias:"Cesantías",intces:"Intereses de cesantías",otro:"Pago extra"};
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fdate(s){if(!s)return"";var p=String(s).split("-");return p.length===3?Number(p[2])+" "+MESES[Number(p[1])-1]+" "+p[0]:s}
+function num(v){return parseFloat(String(v==null?"":v).replace(/\./g,"").replace(",","."))}
+function dec(v){return parseFloat(String(v==null?"":v).replace(",","."))}
+function mlabel(m){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+m-1);return MESES[d.getMonth()]+" "+d.getFullYear()}
+function seed(){
+if(!Array.isArray(ST.cr)){ST.cr=[
+{id:"b1",n:"Libranza Bancolombia",e:"Bancolombia",pg:"",l:"libranza",a:false,s:56916014,f:"2026-11-27",t:12.68,p:"m",c:989805,tt:96,pd:11,sg:87391,ab:171000},
+{id:"o1",n:"Ordinario 46515",e:"Amigotex",pg:"46515",l:"ordinario",a:true,s:18178538,f:"2026-11-27",t:7.44,p:"q",c:244198,tt:144,pd:45,sg:0,ab:0},
+{id:"v1",n:"Vivienda 37794",e:"Amigotex",pg:"37794",l:"vivienda",a:true,s:6267109,f:"2026-11-27",t:10.70,p:"q",c:649111,tt:240,pd:173,sg:0,ab:0}];}
+if(!Array.isArray(ST.ex)){ST.ex=[{t:"intces",v:0,m:1,d:"v1"},{t:"cesantias",v:0,m:2,d:"v1"},{t:"prima",v:0,m:6,d:"v1"},{t:"prima",v:0,m:12,d:"v1"}]}
+if(!ST.ah)ST.ah={v:33486000,f:"2026-12-09",i:120872};
+if(!ST.amg)ST.amg={f:"nov-2025",pl:60,c:0.01,s:0,bands:[{min:0.01,max:1,ea:7.44},{min:1.01,max:2,ea:8.73},{min:2.01,max:3,ea:11.35},{min:3.01,max:4,ea:15.39}],
+lines:[["Libre inversión","16,76 a 23,87 % (según scoring)"],["Vivienda","10,69 %"],["Inmobiliario (mejoras)","bandas del Ordinario, máx. $40 M, 8 años"],["Educativo","8,73 %"],["Calamidad","1,21 %"],["Vehículo","14,02 a 20,98 %"],["Credimpuesto","12,68 %"],["Convenio","15,39 %"],["Feria","14,03 %"],["Credipóliza","16,7 %"],["Rotativo / CrediSOAT","23,8 %"]]}}
+/* --- Créditos --- */
+var EDI=-1;
+function crDebt(c){return{id:c.id,nombre:c.n,linea:c.l,amigotex:!!c.a,saldo:+c.s||0,ea:+c.t||0,cuota:+c.c||0,per:c.p,segM:+c.sg||0,abonoM:+c.ab||0,total:+c.tt||0,pagadas:+c.pd||0}}
+function rcr(){var h=ST.cr.map(function(c,i){var d=crDebt(c),mr=CE.mesesRest(d),pc=d.total?d.pagadas/d.total:0,near=pc>=.75||(mr!=null&&mr<=12);
+return"<section class='card cr' onclick='edCr("+i+")'><div class='crh'><b>"+esc(c.n)+"</b>"+(c.a?"<span class='tag'>Amigotex</span>":"")+(near?"<span class='tag warn'>Próximo a liquidarse</span>":"")+"</div>"+
+"<div class='crg'><div><small>Saldo</small><b>"+M$(d.saldo)+"</b></div><div><small>Tasa</small><b>"+String(c.t).replace(".",",")+" % EA</b></div><div><small>Cuota "+(c.p==="q"?"quincenal":"mensual")+"</small><b>"+M$(d.cuota)+"</b></div><div><small>Termina en</small><b>"+(mr==null?"La cuota no cubre intereses":fmtM(mr))+"</b></div></div>"+
+"<small>"+esc(LINEAS[c.l]||c.l)+(c.pg?" · Pagaré "+esc(c.pg):"")+" · saldo al "+fdate(c.f)+(d.total?" · cuota "+d.pagadas+" de "+d.total+" ("+Math.round(pc*100)+" %)":"")+(d.abonoM?" · abono "+M$(d.abonoM)+"/mes":"")+(d.segM?" · seguro "+M$(d.segM)+"/mes":"")+"</small>"+
+(d.total&&mr!=null&&c.p&&Math.abs((d.total-d.pagadas)-(c.p==="q"?mr*2:mr))>(c.p==="q"?4:2)?"<p class='msg'>ℹ️ Con este saldo y esta cuota terminas en "+(c.p==="q"?CE.periodos(d)+" quincenas":mr+" meses")+", no en las "+(d.total-d.pagadas)+" que faltan según el plazo: es normal si has hecho abonos.</p>":"")+"</section>"}).join("");
+$("crl").innerHTML=h||"<div class='empty'>Aún no tienes créditos registrados.</div>";rxd();rex()}
+var CF=["n","e","pg","l","s","f","t","p","c","tt","pd","sg","ab"],CN={s:1,c:1,sg:1,ab:1,tt:1,pd:1};
+function edCr(i){EDI=i;var c=i>=0?ST.cr[i]:{n:"",e:"",pg:"",l:"libranza",a:false,s:"",f:today(),t:"",p:"m",c:"",tt:"",pd:"",sg:"",ab:""};
+CF.forEach(function(k){var v=c[k];$("c_"+k).value=(k==="t"?String(v).replace(".",","):(CN[k]&&k!=="tt"&&k!=="pd"?dots(v):v))});$("c_a").checked=!!c.a;$("c_del").className=i>=0?"btn alt":"btn alt hid";$("c_m").textContent="";
+$("crf").className="card";$("crf").scrollIntoView({behavior:"smooth",block:"start"})}
+function cxCr(){$("crf").className="card hid";EDI=-1}
+function svCr(){var c={id:EDI>=0?ST.cr[EDI].id:"c"+Date.now().toString(36)};CF.forEach(function(k){c[k]=$("c_"+k).value.trim()});c.a=$("c_a").checked;
+["s","c","sg","ab","tt","pd"].forEach(function(k){c[k]=Number(digits(c[k]))||0});c.t=dec(c.t);
+if(!c.n||!(c.s>0)||!(c.t>=0)||!(c.c>0)){$("c_m").textContent="Completa al menos nombre, saldo, tasa y cuota.";return}
+if(c.tt&&c.pd>=c.tt){$("c_m").textContent="Las cuotas pagadas deben ser menos que el plazo total.";return}
+if(EDI>=0)ST.cr[EDI]=c;else ST.cr.push(c);save();cxCr();rcr();ADV&&radv()}
+function dlCr(){if(EDI<0)return;if(!confirm("¿Eliminar "+ST.cr[EDI].n+"? Esta acción no se puede deshacer (salvo con un respaldo)."))return;var id=ST.cr[EDI].id;ST.cr.splice(EDI,1);ST.ex.forEach(function(x){if(x.d===id)x.d=""});save();cxCr();rcr();ADV&&radv()}
+/* --- Extras --- */
+function rxd(){var o="<option value=''>Destino: automático (deuda más cara)</option>"+ST.cr.map(function(c){return"<option value='"+c.id+"'>A: "+esc(c.n)+"</option>"}).join("");$("x_d").innerHTML=o;
+$("x_m").innerHTML=MESES.map(function(m,i){return"<option value='"+(i+1)+"'>"+m+"</option>"}).join("")}
+function crName(id){var c=ST.cr.filter(function(c){return c.id===id})[0];return c?c.n:"automático"}
+function rex(){$("exl").innerHTML=ST.ex.length?ST.ex.map(function(x,i){return"<div class='ab'><span><b>"+XT[x.t]+"</b> · "+(x.v?M$(x.v):"<i>sin valor</i>")+" · cada "+MESES[x.m-1]+" → "+esc(crName(x.d))+"</span><input class='xv' inputmode='numeric' aria-label='Valor' value='"+(x.v?dots(x.v):"")+"' placeholder='Valor' onchange='stEx("+i+",this.value)'><button class='x' aria-label='Quitar' onclick='rmEx("+i+")'>✕</button></div>"}).join(""):"<p class='msg'>Sin pagos extraordinarios.</p>"}
+function stEx(i,v){ST.ex[i].v=Number(digits(v))||0;save();rex();ADV&&radv()}
+function addEx(){var v=Number(digits($("x_v").value));if(!v){$("x_v").focus();return}ST.ex.push({t:$("x_t").value,v:v,m:+$("x_m").value,d:$("x_d").value});$("x_v").value="";save();rex();ADV&&radv()}
+function rmEx(i){ST.ex.splice(i,1);save();rex();ADV&&radv()}
+/* --- Asesor --- */
+var ADV=false,LASTA=null;
+function rah(){$("a_v").value=dots(ST.ah.v);$("a_i").value=dots(ST.ah.i);$("a_last").textContent="Último valor registrado: "+M$(ST.ah.v)+" el "+fdate(ST.ah.f)+". Cámbialo si ya subió, o confírmalo.";
+var g=ST.amg;$("g_f").value=g.f;$("g_pl").value=g.pl;$("g_c").value=String(g.c).replace(".",",");$("g_s").value=String(g.s).replace(".",",");
+$("bdl").innerHTML="<table class='cmp'><tr><th>Veces ahorro</th><th>Tasa % E.A.</th></tr>"+g.bands.map(function(b,i){return"<tr><td>"+String(b.min).replace(".",",")+" a "+String(b.max).replace(".",",")+"</td><td><input class='bi' inputmode='decimal' aria-label='Tasa banda "+(i+1)+"' value='"+String(b.ea).replace(".",",")+"' onchange='stBd("+i+",this.value)'></td></tr>"}).join("")+"</table>";
+$("lnl").innerHTML="<table class='cmp'>"+g.lines.map(function(l){return"<tr><td>"+esc(l[0])+"</td><td>"+esc(l[1])+" E.A.</td></tr>"}).join("")+"</table><p class='msg'>Solo el Ordinario (y el Inmobiliario) usan bandas. Vivienda, Libre inversión, Vehículo y Credimpuesto no pueden novarse a Ordinario.</p>"}
+function stBd(i,v){var x=dec(v);if(x>=0){ST.amg.bands[i].ea=x;save();ADV&&radv()}}
+function stAmg(){var g=ST.amg,pl=parseInt($("g_pl").value,10);g.f=$("g_f").value.trim();if(pl>=6&&pl<=72)g.pl=pl;var c=dec($("g_c").value);g.c=c>=0?c:0;var s=dec($("g_s").value);g.s=s>=0?s:0;save();ADV&&radv()}
+function cfAh(){var v=Number(digits($("a_v").value)),inc=Number(digits($("a_i").value))||0;if(!(v>0)){$("a_v").focus();return}
+if(v!==ST.ah.v)ST.ah.f=today();ST.ah.v=v;ST.ah.i=inc;save();ADV=true;rah();radv();$("adv").scrollIntoView({behavior:"smooth",block:"start"})}
+function yn(b){return b?"<b style='color:var(--ok)'>Sí</b>":"<b style='color:var(--bad)'>No</b>"}
+function radv(){if(!ADV)return;var g=ST.amg,debts=ST.cr.map(crDebt).filter(function(d){return d.saldo>0});
+if(!debts.length){$("adv").innerHTML="<div class='empty'>Registra tus créditos en la pestaña Mis créditos.</div>";return}
+var now=new Date(),ex=ST.ex.map(function(x){return{tipo:x.t,valor:+x.v||0,mes:+x.m,destino:x.d}});
+var R=CE.asesor({debts:debts,extras:ex,ahorro:ST.ah.v,bands:g.bands,plazo:g.pl,costoPct:g.c,segPct:g.s,m0:now.getMonth()+1,y0:now.getFullYear()});LASTA=R;
+var deuda=debts.reduce(function(a,d){return a+d.saldo},0),vec=R.ordSum/ST.ah.v,bd=CE.banda(g.bands,vec),cap2=g.bands[1]?g.bands[1].max*ST.ah.v-R.ordSum:0;
+var h="<h2>3 · Dónde estás hoy</h2><div class='kp'><div><small>Deuda total</small><b>"+M$(deuda)+"</b></div><div><small>Pagas al mes en total</small><b>"+M$(R.budget)+"</b></div><div><small>Veces ahorro (Ordinario)</small><b>"+vec.toLocaleString("es-CO",{maximumFractionDigits:2})+(bd?" · "+String(bd.b.ea).replace(".",",")+" %":"")+"</b></div><div><small>Cupo para quedar en "+String(g.bands[1].ea).replace(".",",")+" %</small><b>"+M$(Math.max(0,cap2))+"</b></div></div>";
+var B=R.best,AC=R.acel,BA=R.base;
+var vd;if(B)vd=["var(--ok)","✅ Recomendado: "+B.nombre,"Comprar <b>"+M$(B.X)+"</b> y unificar con tu Ordinario en <b>"+M$(B.P)+"</b> a "+String(B.banda.ea).replace(".",",")+" % E.A. Si además sigues pagando lo mismo que hoy ("+M$(R.budget)+"/mes) quedas sin deudas en <b>"+fmtM(B.aval.meses)+"</b> ("+mlabel(B.aval.meses)+") y te ahorras <b>"+M$(B.ahorroVsAcel)+"</b> frente a solo acelerar sin refinanciar, y <b>"+M$(BA.costo-B.aval.costo-B.costo)+"</b> frente a seguir como vas."];
+else vd=["#f59e0b","⚠️ No refinancies: acelera","Ninguna compra de cartera supera a seguir pagando lo mismo y reinvertir lo que se libera. Así quedas sin deudas en <b>"+fmtM(AC.meses)+"</b> y te ahorras <b>"+M$(BA.costo-AC.costo)+"</b> frente a seguir como vas."];
+h+="<h2>4 · Recomendación</h2><div class='vd' style='--c:"+vd[0]+"'><b class='t'>"+vd[1]+"</b>"+vd[2]+"</div>";
+var rowsC=[["Seguir como vas",BA,0],["Acelerar (sin refinanciar)",AC,0]];R.evals.forEach(function(ev){ev.opts.forEach(function(o){rowsC.push([o.nombre.replace(" de "+ev.T.nombre,""),o.aval,o.costo,o])})});
+h+="<h2>5 · Comparación de escenarios</h2><div class='card' style='padding:8px 8px 12px'><div class='tw'><table><tr><th style='text-align:left'>Escenario</th><th>Costo futuro*</th><th>Meses</th><th>Ahorro</th></tr>"+
+rowsC.map(function(r){var c=r[1].costo+r[2],best=B&&r[3]===B;return"<tr"+(best?" class='hl'":"")+"><td style='text-align:left;white-space:normal'>"+esc(r[0])+"</td><td>"+M$(c)+"</td><td>"+r[1].meses+" m</td><td>"+(r[1]===BA?"—":M$(BA.costo-c))+"</td></tr>"}).join("")+"</table></div>"+
+"<p class='msg' style='margin:8px'>*Intereses + seguros + costos de aquí en adelante. Meses: hasta quedar sin deudas. Ahorro: frente a seguir como vas. “Seguir como vas”: pagas solo tus cuotas y abonos actuales; lo que se libera al terminar un crédito no se reinvierte. Los demás: mantienes el mismo pago total de hoy ("+M$(R.budget)+"/mes) y lo liberado va a la deuda más cara.</p></div>";
+R.evals.forEach(function(ev){
+h+="<h2>6 · "+esc(ev.T.nombre)+"</h2><section class='card'>";
+if(ev.msgs.length)h+="<p class='msg' style='margin-top:12px'>"+ev.msgs.map(esc).join("<br>")+"</p>";
+if(ev.compraTotal)h+="<p class='msg'>Compra total: "+ev.compraTotal.veces.toLocaleString("es-CO")+" veces ahorro → "+(ev.compraTotal.banda?"banda "+String(ev.compraTotal.banda.ea).replace(".",",")+" %":"fuera de bandas")+".</p>";
+if(!ev.opts.length&&ev.permitida)h+="<p class='msg'>No hay monto viable (mínimo $1.000.000) dentro de las bandas.</p>";
+ev.opts.forEach(function(o){var rec=o.recomendable&&o===B;
+h+="<div class='opt"+(rec?" best":"")+"'><b>"+esc(o.nombre.replace(" de "+ev.T.nombre,""))+"</b><table class='cmp'>"+
+"<tr><td>¿Permitida?</td><td>"+yn(ev.permitida)+"</td></tr><tr><td>¿Viable por capacidad?</td><td>"+yn(o.viable)+" ("+o.veces.toLocaleString("es-CO")+" veces)</td></tr>"+
+"<tr><td>Banda de tasa</td><td>"+String(o.banda.ea).replace(".",",")+" % E.A.</td></tr><tr><td>Monto a comprar</td><td>"+M$(o.X)+(o.rest>0.5?" (quedan "+M$(o.rest)+" en "+esc(ev.T.nombre)+")":"")+"</td></tr>"+
+"<tr><td>Nuevo Ordinario unificado</td><td>"+M$(o.P)+"</td></tr><tr><td>Nueva cuota ("+o.plazo+" meses)</td><td>"+M$(o.cuotaQ)+" quincenal · "+M$(o.cuotaM)+"/mes</td></tr>"+
+(o.subeOrd>0.005?"<tr><td>Efecto en tu Ordinario actual</td><td style='color:var(--bad)'>sube de "+R.ordEA.toLocaleString("es-CO",{maximumFractionDigits:2})+" % a "+String(o.banda.ea).replace(".",",")+" %</td></tr>":"")+
+"<tr><td>Flujo mensual mínimo</td><td>"+(o.flujo<0?"libera "+M$(-o.flujo):"sube "+M$(o.flujo))+"</td></tr>"+
+"<tr><td>Ahorro vs. seguir como vas</td><td>"+M$(BA.costo-o.aval.costo-o.costo)+"</td></tr><tr><td>Ahorro vs. solo acelerar</td><td>"+M$(o.ahorroVsAcel)+"</td></tr>"+
+"<tr><td>Meses que se reduce</td><td>"+o.mesesMenos+" vs. actual · "+o.mesesMenosAcel+" vs. acelerar</td></tr>"+
+"<tr><td>¿Reinicia plazo?</td><td>"+(o.reinicia?"<b style='color:#d97706'>Sí</b> (a "+o.plazo+" meses; solo pesa si pagas la cuota mínima)":"No")+"</td></tr>"+
+"<tr><td>Prioridad</td><td>"+o.prioridad+" (diferencia "+o.difTasa.toLocaleString("es-CO",{maximumFractionDigits:2})+" pts)</td></tr><tr><td>¿Se recomienda?</td><td>"+yn(rec)+(o.recomendable&&!rec?" (hay una mejor)":"")+"</td></tr></table></div>"});
+h+="</section>"});
+h+=chart3(R);
+var ces=ST.ex.filter(function(x){return x.t==="cesantias"&&x.v>0}).length,pend=ST.ex.filter(function(x){return!x.v}).length;
+h+="<h2>Supuestos y advertencias</h2><section class='card'><ul class='msg' style='padding-left:18px'>"+
+"<li>Tasas de Amigotex del portafolio "+esc(g.f)+". Confírmalas con el fondo antes de solicitar; la banda se calcula con tu ahorro de "+M$(ST.ah.v)+" y Ordinario unificado.</li>"+
+"<li>En la compra parcial se supone que el banco recalcula la cuota del saldo que queda (mismo plazo restante). Si en cambio reduce el plazo, el resultado mejora levemente.</li>"+
+"<li>Seguro del crédito Amigotex: "+String(g.s).replace(".",",")+" % mensual del saldo"+(g.s?"":" (supuesto: no cobran o ya está en la cuota; si cobran, ingrésalo)")+". Costo de desembolso: "+String(g.c).replace(".",",")+" %.</li>"+
+"<li>Las cesantías solo se aplican a vivienda; cuando tu crédito de vivienda termine, la app deja de contarlas como pago a deudas.</li>"+
+(pend?"<li style='color:#d97706'>Tienes "+pend+" pago(s) extraordinario(s) sin valor: ingrésalos en Mis créditos para un cálculo completo.</li>":"")+
+(R.base.ok?"":"<li style='color:var(--bad)'>Algún crédito tiene una cuota que no alcanza a cubrir los intereses: revisa sus datos.</li>")+"<li>En “Seguir como vas” los pagos extraordinarios van solo al crédito que elegiste; cuando ese crédito termina, el dinero queda libre y no se aplica.</li>"+"<li>El paso de cálculo es quincenal; los créditos mensuales pagan una vez al mes. Diferencias pequeñas frente al extracto son normales.</li></ul>"+
+"<button class='btn alt' onclick='xlA()'>📋 Copiar comparación para Excel</button></section>";
+$("adv").innerHTML=h}
+function chart3(R){var W=320,H=170,L=6,Rr=6,T=10,Bb=22,iw=W-L-Rr,ih=H-T-Bb,N=R.base.meses||1,deuda=ST.cr.reduce(function(a,c){return a+(+c.s||0)},0)||1,S=deuda;
+var X=function(m){return L+iw*m/N},Y=function(v){return T+ih*(1-v/S)},pth=function(rows){var d="M"+X(0)+" "+Y(deuda);rows.forEach(function(r){d+=" L"+X(r.m).toFixed(1)+" "+Y(r.bal).toFixed(1)});return d};
+var o="<h2>Cómo baja tu deuda total</h2><div class='card' style='padding:12px'><svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='Saldo total por escenario'><line x1='"+L+"' y1='"+(T+ih)+"' x2='"+(W-Rr)+"' y2='"+(T+ih)+"' stroke='var(--bd)'/>"+
+"<path d='"+pth(R.base.rows)+"' fill='none' stroke='var(--mu)' stroke-width='2.5' stroke-dasharray='5 4'/><path d='"+pth(R.acel.rows)+"' fill='none' stroke='#f59e0b' stroke-width='3'/>"+(R.best?"<path d='"+pth(R.best.aval.rows)+"' fill='none' stroke='var(--ac)' stroke-width='3.5' stroke-linecap='round'/>":"")+
+"<text x='"+L+"' y='"+(H-5)+"' fill='var(--mu)' font-size='10'>hoy</text><text x='"+(W-Rr)+"' y='"+(H-5)+"' fill='var(--mu)' font-size='10' text-anchor='end'>"+mlabel(N)+"</text></svg>";
+return o+"<div class='lg'><span><i style='background:var(--mu)'></i>Seguir como vas</span><span><i style='background:#f59e0b'></i>Acelerar</span>"+(R.best?"<span><i style='background:var(--ac)'></i>Recomendado</span>":"")+"</div></div>"}
+function xlA(){var R=LASTA;if(!R)return;var BA=R.base,T=["Escenario\tIntereses+seguros+costos\tMeses hasta quedar sin deudas\tAhorro vs actual\tAhorro vs acelerar\tMonto comprado\tTasa nueva EA\tCuota quincenal nueva",
+"Seguir como vas\t"+rd(BA.costo)+"\t"+BA.meses+"\t0\t\t\t\t","Acelerar sin refinanciar\t"+rd(R.acel.costo)+"\t"+R.acel.meses+"\t"+rd(BA.costo-R.acel.costo)+"\t0\t\t\t"];
+R.evals.forEach(function(ev){ev.opts.forEach(function(o){T.push(o.nombre+"\t"+rd(o.aval.costo+o.costo)+"\t"+o.aval.meses+"\t"+rd(BA.costo-o.aval.costo-o.costo)+"\t"+rd(o.ahorroVsAcel)+"\t"+rd(o.X)+"\t"+pcs(o.banda.ea/100)+"\t"+rd(o.cuotaQ))})});
+T.push("","Ahorro permanente\t"+ST.ah.v+"\t"+ST.ah.f,"Pago mensual total actual\t"+rd(R.budget));cpx(T.join("\n"))}
+/* --- Cargar créditos guardados en Simulador y Refinanciar --- */
+function rld(){var o="<option value=''>Cargar un crédito guardado…</option>"+ST.cr.map(function(c,i){return"<option value='"+i+"'>"+esc(c.n)+"</option>"}).join("");$("ld1").innerHTML=o;$("ld2").innerHTML=o;
+$("ldt").innerHTML="<option value=''>Usar una tasa Amigotex…</option>"+ST.amg.bands.map(function(b){return"<option value='"+b.ea+"'>Ordinario "+String(b.ea).replace(".",",")+" % ("+String(b.min).replace(".",",")+"–"+String(b.max).replace(".",",")+" veces)</option>"}).join("")}
+function remM(c){var d=crDebt(c),mr=CE.mesesRest(d);return mr||Math.max(1,c.p==="q"?Math.ceil((c.tt-c.pd)/2):(c.tt-c.pd))}
+function loadSim(v){if(v==="")return;var c=ST.cr[+v];$("m").value=dots(c.s);$("t").value=String(c.t).replace(".",",");$("tt").value="ea";$("p").value=remM(c);$("pu").value="meses";ST.sg=c.sg?[{n:"Seguro",t:"f",v:+c.sg}]:[];ST.ab=c.ab?[{t:"r",v:+c.ab,m:1,h:0}]:[];rsg();rab();calc();$("ld1").value=""}
+function loadRef(v){if(v==="")return;var c=ST.cr[+v],n=remM(c);$("rm").value=dots(c.s);$("rt").value=String(c.t).replace(".",",");$("rtt").value="ea";$("rp").value=n;$("rpu").value="meses";$("rk").value=0;$("rs").value=dots(c.sg);$("rb").value=dots(c.s);rcalc();$("ld2").value=""}
+function loadTasa(v){if(v==="")return;$("nt").value=String(v).replace(".",",");$("ntt").value="ea";if(!$("np").value)$("np").value=ST.amg.pl;rcalc();$("ldt").value=""}
+/* --- Sincronización con Supabase --- */
+var SB={url:"https://guyclmdwodxolpfungjj.supabase.co",key:"sb_publishable_7HxDvYgXH6omn3CRYcdXdA_vrQPwVKl"},SS=null,PT=null,SYNCING=false;
+try{SS=JSON.parse(localStorage.getItem("credito-sb")||"null")}catch(x){}
+function sbSet(s){SS=s;try{s?localStorage.setItem("credito-sb",JSON.stringify(s)):localStorage.removeItem("credito-sb")}catch(x){}rsync()}
+function sbAuth(path,body){return fetch(SB.url+"/auth/v1/"+path,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.msg||j.error_description||j.message||("Error "+r.status));return j})})}
+function sess(j){return{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:j.user&&j.user.id,email:j.user&&j.user.email}}
+function token(){if(!SS)return Promise.reject(new Error("Sin sesión"));if(Date.now()<SS.exp)return Promise.resolve(SS.at);
+return sbAuth("token?grant_type=refresh_token",{refresh_token:SS.rt}).then(function(j){var s=sess(j);s.linked=SS.linked;sbSet(s);return s.at},function(e){sbSet(null);throw new Error("Tu sesión expiró. Vuelve a entrar.")})}
+function sbRest(method,q,body){return token().then(function(t){return fetch(SB.url+"/rest/v1/credito_sync"+(q||""),{method:method,headers:{apikey:SB.key,Authorization:"Bearer "+t,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:body?JSON.stringify(body):undefined})}).then(function(r){if(!r.ok)return r.text().then(function(x){throw new Error("Servidor: "+r.status+" "+x.slice(0,120))});return r.status===204||r.status===201?null:r.json()})}
+function smsg(t,bad){var e=$("sy_m");if(e){e.textContent=t;e.style.color=bad?"var(--bad)":""}}
+function pull(){return sbRest("GET","?select=data,updated_at&user_id=eq."+SS.uid).then(function(a){return a&&a[0]||null})}
+function push(){if(!SS)return Promise.resolve();var d=JSON.parse(JSON.stringify(ST));return sbRest("POST","",{user_id:SS.uid,data:d,updated_at:new Date(ST._ts||Date.now()).toISOString()}).then(function(){LSY=Date.now();sbSet(Object.assign(SS,{last:LSY}));smsg("Sincronizado "+new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"}))})}
+var LSY=0;
+function applyRemote(d){try{localStorage.setItem("credito-v1-prev",JSON.stringify(ST))}catch(x){}ST=Object.assign(defST(),d);delete ST.tab;norm();SAVED=cmpJ();try{localStorage.setItem("credito-v1",JSON.stringify(ST))}catch(x){}refreshAll()}
+function syncNow(first){if(!SS||SYNCING)return;SYNCING=true;smsg("Sincronizando…");
+pull().then(function(r){
+if(!r)return push();
+var rts=(r.data&&r.data._ts)||0,lts=ST._ts||0;
+if(first&&!SS.linked&&lts>0&&rts>0&&Math.abs(rts-lts)>1000){var useCloud=confirm("Ya tienes datos en la nube (guardados el "+new Date(rts).toLocaleString("es-CO")+").\n\nAceptar: usar los datos de la nube en este dispositivo (recomendado).\nCancelar: reemplazar la nube con los datos de este dispositivo.");
+SS.linked=true;sbSet(SS);if(useCloud){applyRemote(r.data);smsg("Datos traídos de la nube. Tu versión local quedó respaldada en este dispositivo.");return}return push()}
+SS.linked=true;sbSet(SS);
+if(rts>lts){applyRemote(r.data);smsg("Datos actualizados desde la nube.");return}
+if(lts>rts)return push();smsg("Todo al día.")}).catch(function(e){smsg(e.message,true)}).then(function(){SYNCING=false})}
+function schedPush(){if(!SS)return;clearTimeout(PT);PT=setTimeout(function(){push().catch(function(e){smsg(e.message,true)})},1500)}
+function login(signup){var em=$("sy_e").value.trim(),pw=$("sy_p").value;if(!em||pw.length<6){smsg("Escribe tu correo y una clave de al menos 6 caracteres.",true);return}smsg(signup?"Creando cuenta…":"Entrando…");
+(signup?sbAuth("signup",{email:em,password:pw}):sbAuth("token?grant_type=password",{email:em,password:pw})).then(function(j){
+if(!j.access_token){smsg("Cuenta creada. Revisa tu correo y confirma el enlace; luego toca Entrar.");return}
+sbSet(sess(j));$("sy_p").value="";syncNow(true)}).catch(function(e){smsg(/Invalid login/i.test(e.message)?"Correo o clave incorrectos (o cuenta sin confirmar).":e.message,true)})}
+function logout(){if(SS)token().then(function(t){fetch(SB.url+"/auth/v1/logout",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+t}})}).catch(function(){});sbSet(null);smsg("Sesión cerrada. Tus datos siguen en este dispositivo.")}
+function forgot(){var em=$("sy_e").value.trim();if(!em){smsg("Escribe tu correo primero.",true);return}sbAuth("recover",{email:em}).then(function(){smsg("Te enviamos un correo para cambiar la clave.")}).catch(function(e){smsg(e.message,true)})}
+function rsync(){var e=$("sy_in"),o=$("sy_out"),p=$("pill");if(!e)return;e.className=SS?"hid":"";o.className=SS?"":"hid";if(SS)$("sy_u").textContent=SS.email||"";
+p.textContent=SS?"☁️ Sincronizado":"📱 Solo este dispositivo";p.className="pill"+(SS?" on":"")}
+window.addEventListener("online",function(){SS&&syncNow()});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&SS)syncNow()});
 ["m","av"].forEach(function(i){$(i).addEventListener("input",function(){this.value=dots(this.value)})});
 ["m","t","tt","p","pu","ef"].forEach(function(i){$(i).addEventListener("input",calc);$(i).addEventListener("change",calc)});
 $("at").addEventListener("change",tAb);
 $("sgt").addEventListener("change",function(){$("sgv").placeholder=this.value==="s"?"Ej. 0,05":"Ej. 45.000"});
-fill();rinit();
+
+function refreshAll(){var q=QUIET;QUIET=true;fill();fillR();rcr();rah();rld();rcalc();if(ADV)radv();rsync();QUIET=q}
+CF.forEach(function(k){if(CN[k]&&k!=="tt"&&k!=="pd")$("c_"+k).addEventListener("input",function(){this.value=dots(this.value)})});
+["a_v","a_i","x_v"].forEach(function(k){$(k).addEventListener("input",function(){this.value=dots(this.value)})});
+["g_f","g_pl","g_c","g_s"].forEach(function(k){$(k).addEventListener("change",stAmg)});
+fill();rinit();rcr();rah();rld();rsync();SAVED=cmpJ();QUIET=false;
+if(SS)syncNow(false);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("service-worker.js").catch(function(){})})}
 </script>
 </body>
