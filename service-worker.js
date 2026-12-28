@@ -1,4 +1,4 @@
-const CACHE = "credito-v8";
+const CACHE = "credito-v9";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   // Si falta un archivo secundario, la instalación continúa.

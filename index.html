@@ -528,10 +528,25 @@ function hasS(x){return x.sf!=null||x.sp!=null}
 function sgp(g,l,n){var ch=(l||[]).filter(function(x){return hasS(x)&&x.d>1&&x.d<=n}).map(function(x){return{d:x.d,f:+x.sf||0,p:(+x.sp||0)/100}}).sort(function(a,b){return a.d-b.d});return{f:g.f,p:g.p,ch:ch}}
 function shS(g,k){if(!k||!g.ch)return g;var v=sga(g,k+1);return{f:v.f,p:v.p,ch:g.ch.filter(function(x){return x.d>k+1}).map(function(x){return{d:x.d-k,f:x.f,p:x.p}})}}
 function sTx(x){return!hasS(x)?"mismo seguro":x.sp!=null?"seguro "+cm(+x.sp)+" % del saldo":(+x.sf?"seguro "+M$(+x.sf)+" al mes":"sin seguro")}
+function phS(e){$(e.id.slice(0,-1)).placeholder=e.value==="s"?"Ej. 0,06":"Ej. 45.000"}
 function rdS(id){var r=$(id).value.trim();if(!r)return{};return $(id+"k").value==="s"?{sp:num(r)||0}:{sf:Number(digits(r))||0}}
-function inS(id){return"<label for='"+id+"'>Seguro mensual en ese periodo (opcional)</label><div class='row'><select id='"+id+"k' aria-label='Tipo de seguro del periodo'><option value='f'>Valor fijo ($)</option><option value='s'>% mensual del saldo</option></select><input id='"+id+"' inputmode='decimal' placeholder='Vacío = el mismo'></div>"}
+/* Control de seguros: muestra cuánto es en pesos y alerta si es desproporcionado */
+function sBase(id){var L=LAST&&LAST.b,x={b:0,c:0};
+if(id==="sgv"){if(L)x={b:LAST.q.P,c:L.rows[0].cu}}
+else if(id==="tsm"){var d=parseInt($("tam").value,10),r=L&&d>1&&L.rows[d-1];if(r)x={b:L.rows[d-2].bal,c:r.cu};else if(L)x={b:LAST.q.P,c:L.rows[0].cu}}
+else if(id==="ct_s"||id==="c_sp"||id==="c_sg")x={b:Number(digits($("c_s").value)),c:Number(digits($("c_c").value))};
+else{var z=base();if(!z.er)x={b:z.S,c:z.a.rows[0].it+z.a.rows[0].cap}}return x}
+var SID={sgv:"sgt",tsm:"tsmk",tsr:"tsrk",tsn:"tsnk",ct_s:"ct_sk",rsp:"%",nsp:"%",c_sp:"%"};
+function sVal(id){var r=$(id).value.trim(),k=SID[id]==="%"?"s":$(SID[id]).value;if(!r)return null;var B=sBase(id),v=k==="s"?num(r):Number(digits(r));return{k:k,v:v,raw:r,m:k==="s"?B.b*v/100:v,c:B.c,b:B.b}}
+function sBad(x){return!!x&&(x.k==="s"?x.v>=1||/\.\d{3}/.test(x.raw)&&x.v>=1:(x.v>0&&x.v<100)||(x.c>0&&x.v>x.c*.5))}
+function sWhy(x){if(x.k==="s")return x.v+" % mensual del saldo"+(x.b?" son "+M$(x.m)+" cada mes":"")+". Lo normal es menos de 1 %. "+(x.v<=100?"¿Querías decir "+cm(x.v/100)+" %? ":"")+"Si escribiste pesos, elige “Valor fijo”; si es una tasa anual, divídela en 12.";
+return x.v<100?"Escribiste "+M$(x.v)+" al mes. Si es un porcentaje, elige “% mensual del saldo”.":"Un seguro de "+M$(x.v)+" al mes es más de la mitad de la cuota. Si es el valor de todo el año, divídelo en 12."}
+function sHint(id){var e=$(id+"h");if(!e)return;var x=sVal(id);if(!x||isNaN(x.v)){e.textContent="";return}var bad=sBad(x);e.style.color=bad?"var(--bad)":"";e.textContent=bad?"⚠️ "+sWhy(x):x.k==="s"&&x.b?"≈ "+M$(x.m)+" el primer mes; baja a medida que baja tu saldo.":x.k==="f"?M$(x.v)+" cada mes.":""}
+function sAsk(id){var x=sVal(id);return!sBad(x)||confirm(sWhy(x)+"\n\n¿Agregarlo de todas formas?")}
+function sInit(){for(var id in SID)(function(id){var p=document.createElement("p");p.className="msg";p.id=id+"h";var t=$(id);(t.parentNode.className==="row"?t.parentNode:t).insertAdjacentElement("afterend",p);var f=function(){sHint(id)};t.addEventListener("input",f);if(SID[id]!=="%")$(SID[id]).addEventListener("change",f)})(id);$("tam").addEventListener("input",function(){sHint("tsm")})}
+function inS(id){return"<label for='"+id+"'>Seguro mensual en ese periodo (vacío = el mismo)</label><div class='row'><select id='"+id+"k' aria-label='Tipo de seguro del periodo' onchange='phS(this)'><option value='f'>Valor fijo ($)</option><option value='s'>% mensual del saldo</option></select><input id='"+id+"' inputmode='decimal' placeholder='Ej. 45.000'></div>"}
 /* Bloques: una cuota por periodo */
-function perB(L){return L.map(function(x){return"<div class='per'><b>Cuotas "+x.a+" a "+x.b+" · "+pc(x.ea)+" E.A.</b><div class='p3'><div><small>"+(x.q?"Cuota quincenal":"Cuota crédito")+"</small><b>"+M$(x.c)+"</b></div><div><small>Seguro"+(x.q?" al mes":"")+"</small><b>"+M$(x.s)+"</b></div>"+(x.q?"":"<div><small>Pagas al mes</small><b class='tt'>"+M$(x.c+x.s)+"</b></div>")+"</div><small>En este periodo: "+M$(x.ti)+" en intereses"+(x.q?"":" y "+M$(x.ts)+" en seguros")+".</small></div>"}).join("")}
+function perB(L){return L.map(function(x){return"<div class='per'><b>Cuotas "+x.a+" a "+x.b+" · "+pc(x.ea)+" E.A.</b><div class='p3'><div><small>"+(x.q?"Cuota quincenal":"Cuota crédito")+"</small><b>"+M$(x.c)+"</b></div><div><small>Seguro"+(x.q?" al mes":"")+"</small><b>"+M$(x.s)+"</b></div>"+(x.q?"":"<div><small>Pagas al mes</small><b class='tt'>"+M$(x.c+x.s)+"</b></div>")+"</div>"+(x.s>x.c*.5?"<p class='err'>⚠️ El seguro es más de la mitad de la cuota. Revisa si el porcentaje es correcto (por ejemplo, 0,06 en vez de 6) o si el valor es de todo el año.</p>":"")+"<small>En este periodo: "+M$(x.ti)+" en intereses"+(x.q?"":" y "+M$(x.ts)+" en seguros")+".</small></div>"}).join("")}
 function EA(i){return Math.pow(1+i,12)-1}
 function eqi(S,i,rows){if(typeof i==="number")return i;var lo=0,hi=1;for(var j=0;j<80;j++){var x=(lo+hi)/2,v=0,f=1;rows.forEach(function(r){f/=1+x;v+=(r.it+r.cap+(r.ex||0))*f});if(v>S)lo=x;else hi=x}return(lo+hi)/2}
 function etx(i){return typeof i==="number"?pc(EA(i)):i.map(function(t){return pc(EA(t.i))}).join(" → ")}
@@ -587,7 +602,7 @@ if(w&&w.te)o+="<path d='"+pth(w)+"' fill='none' stroke='var(--ac)' stroke-width=
 o+="<text x='"+L+"' y='"+(H-5)+"' fill='var(--mu)' font-size='10'>mes 0</text><text x='"+(W-R)+"' y='"+(H-5)+"' fill='var(--mu)' font-size='10' text-anchor='end'>mes "+N+"</text></svg>";
 return o+"<div class='lg'><span><i style='background:var(--mu)'></i>Sin abonos</span>"+(w&&w.te?"<span><i style='background:var(--ac)'></i>Con abonos</span>":"")+"</div></div>"}
 function rsg(){$("sgl").innerHTML=ST.sg.map(function(s,i){return"<div class='ab'><span><b>"+esc(s.n)+"</b> · "+(s.t==="s"?s.v.toLocaleString("es-CO",{maximumFractionDigits:4})+" % del saldo cada mes":M$(s.v)+" al mes")+"</span><button class='x' aria-label='Quitar cobro' onclick='rmSg("+i+")'>✕</button></div>"}).join("")}
-function addSg(){var t=$("sgt").value,raw=$("sgv").value,v=t==="s"?parseFloat(String(raw).replace(",",".")):Number(digits(raw));if(!(v>0)){$("sgv").focus();return}ST.sg.push({n:$("sgn").value.trim()||"Seguro",t:t,v:v});$("sgn").value="";$("sgv").value="";rsg();calc()}
+function addSg(){var t=$("sgt").value,raw=$("sgv").value,v=t==="s"?parseFloat(String(raw).replace(",",".")):Number(digits(raw));if(!(v>0)){$("sgv").focus();return}if(!sAsk("sgv"))return;ST.sg.push({n:$("sgn").value.trim()||"Seguro",t:t,v:v});$("sgn").value="";$("sgv").value="";sHint("sgv");rsg();calc()}
 function rmSg(i){ST.sg.splice(i,1);rsg();calc()}
 function rab(){$("abl").innerHTML=ST.ab.length?ST.ab.map(function(a,i){return"<div class='ab'><span>"+(a.t==="u"?"Abono de <b>"+M$(a.v)+"</b> en el mes "+a.m:"<b>"+M$(a.v)+"</b> cada mes desde el mes "+a.m+(a.h?" hasta el "+a.h:""))+"</span><button class='x' aria-label='Quitar abono' onclick='rmAb("+i+")'>✕</button></div>"}).join(""):""}
 function tAb(){var r=$("at").value==="r";$("aml").textContent=r?"Desde el mes":"En el mes";$("ahw").className=r?"":"hid"}
@@ -648,7 +663,7 @@ function TL(k){if(k==="m")return ST.tr;var q=k+"tr";if(!Array.isArray(ST.r[q]))S
 function trini(){["m","r","n"].forEach(function(k){$("tr"+k).innerHTML="<details id='td"+k+"'><summary>¿La tasa cambia después de un tiempo?</summary><div id='tl"+k+"'></div><div class='row' style='margin-top:8px'><div style='flex:1'><label for='ta"+k+"' style='margin-top:0'>Desde la cuota</label><input id='ta"+k+"' inputmode='numeric' placeholder='Ej. 13' style='width:100%'></div><div style='flex:1'><label for='tb"+k+"' style='margin-top:0'>Nueva tasa (%)</label><input id='tb"+k+"' inputmode='decimal' placeholder='Ej. 16' style='width:100%'></div></div>"+inS("ts"+k)+"<button class='btn alt' onclick='addTr(\""+k+"\")'>+ Agregar cambio de tasa</button><p class='msg'>La tasa de arriba aplica desde la primera cuota. Ejemplo: si te ofrecen 10 % el primer año y 16 % después, escribe 10 arriba y agrega aquí 16 desde la cuota 13. Si el seguro también cambia, escríbelo; ese valor reemplaza todos los seguros desde esa cuota. Usa el mismo tipo de tasa.</p></details>"})}
 function rtr(){[["m","tt",function(){return Math.round($("pu").value==="años"?num($("p").value)*12:num($("p").value))}],["r","rtt",function(){return mo("rp","rpu")}],["n","ntt",function(){return mo("np","npu")}]].forEach(function(x){var l=TL(x[0]),n=x[2]();$("tl"+x[0]).innerHTML=l.map(function(t,j){return"<div class='ab'><span>Desde la cuota <b>"+esc(t.d)+"</b>: <b>"+esc(t.t)+($(x[1]).value==="ea"?" % E.A.":" % mensual")+"</b> · "+sTx(t)+(t.d>n?"<br><small>Queda fuera del plazo, no se usa.</small>":"")+"</span><button class='x' aria-label='Quitar cambio de tasa' onclick='rmTr(\""+x[0]+"\","+j+")'>✕</button></div>"}).join("");if(l.length)$("td"+x[0]).open=true})}
 function trE(k){if(k==="m")return calc();if(k==="r"){ST.rcid="";$("rcm").textContent=""}else{ST.ncid="";$("ncm").textContent=""}rof();rcalc()}
-function addTr(k){var d=parseInt($("ta"+k).value,10),t=$("tb"+k).value.trim(),v=num(t);if(!(d>=2)){$("ta"+k).focus();return}if(!(v>=0)){$("tb"+k).focus();return}var l=TL(k);for(var j=l.length-1;j>=0;j--)if(l[j].d===d)l.splice(j,1);l.push(Object.assign({d:d,t:String(v).replace(".",",")},rdS("ts"+k)));$("ts"+k).value="";l.sort(function(a,b){return a.d-b.d});$("ta"+k).value="";$("tb"+k).value="";trE(k)}
+function addTr(k){var d=parseInt($("ta"+k).value,10),t=$("tb"+k).value.trim(),v=num(t);if(!(d>=2)){$("ta"+k).focus();return}if(!(v>=0)){$("tb"+k).focus();return}if(!sAsk("ts"+k))return;var l=TL(k);for(var j=l.length-1;j>=0;j--)if(l[j].d===d)l.splice(j,1);l.push(Object.assign({d:d,t:String(v).replace(".",",")},rdS("ts"+k)));$("ts"+k).value="";sHint("ts"+k);l.sort(function(a,b){return a.d-b.d});$("ta"+k).value="";$("tb"+k).value="";trE(k)}
 function rmTr(k,j){TL(k).splice(j,1);trE(k)}
 /* ---- Lectura de créditos creados con la versión 6 (solo para migrarlos) ---- */
 function due(f,j){var a=f.split("-").map(Number),y=a[0],m=a[1]-1+j,u=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(a[2],u))}
@@ -746,7 +761,7 @@ lines:[["Libre inversión","16,76 a 23,87 % (según scoring)"],["Vivienda","10,6
 /* --- Créditos --- */
 var EDI=-1,CTR=[],CVS=null;
 function rct(){$("ctl").innerHTML=CTR.map(function(t,i){return"<div class='ab'><span>Desde la cuota <b>"+esc(t.d)+"</b>: <b>"+String(+t.t).replace(".",",")+" % E.A.</b> · "+sTx(t)+"</span><button class='x' aria-label='Quitar cambio de tasa' onclick='CTR.splice("+i+",1);rct()'>✕</button></div>"}).join("");if(CTR.length)$("ctd").open=true}
-function addCT(){var d=parseInt($("ct_d").value,10),v=dec($("ct_t").value);if(!(d>=2)){$("ct_d").focus();return}if(!(v>=0)){$("ct_t").focus();return}CTR=CTR.filter(function(x){return x.d!==d}).concat([Object.assign({d:d,t:v},rdS("ct_s"))]).sort(function(a,b){return a.d-b.d});$("ct_d").value="";$("ct_t").value="";$("ct_s").value="";rct()}
+function addCT(){var d=parseInt($("ct_d").value,10),v=dec($("ct_t").value);if(!(d>=2)){$("ct_d").focus();return}if(!(v>=0)){$("ct_t").focus();return}if(!sAsk("ct_s"))return;CTR=CTR.filter(function(x){return x.d!==d}).concat([Object.assign({d:d,t:v},rdS("ct_s"))]).sort(function(a,b){return a.d-b.d});$("ct_d").value="";$("ct_t").value="";$("ct_s").value="";sHint("ct_s");rct()}
 /* Tasa y cambios que aplican desde la próxima cuota, contados en meses */
 function cpS(x,o){if(x.sf!=null)o.sf=x.sf;if(x.sp!=null)o.sp=x.sp;return o}
 function cSG(c){var v={f:+c.sg||0,p:+c.sp||0};(c.tr||[]).forEach(function(x){if(x.d===(+c.pd||0)+1&&hasS(x))v={f:+x.sf||0,p:+x.sp||0}});return v}
@@ -774,6 +789,7 @@ function svCr(){var c={id:EDI>=0?ST.cr[EDI].id:"c"+Date.now().toString(36)};CF.f
 ["s","c","sg","ab","tt","pd"].forEach(function(k){c[k]=Number(digits(c[k]))||0});c.t=dec(c.t);c.sp=dec(c.sp)||0;c.tr=CTR.filter(function(x){return x.d>c.pd&&(!c.tt||x.d<=c.tt)});
 if(!c.n||!(c.s>0)||!(c.t>=0)||!(c.c>0)){$("c_m").textContent="Completa al menos nombre, saldo, tasa y cuota.";return}
 if(c.tt&&c.pd>=c.tt){$("c_m").textContent="Las cuotas pagadas deben ser menos que el plazo total.";return}
+if(!sAsk("c_sp"))return;
 if(EDI>=0)ST.cr[EDI]=c;else ST.cr.push(c);save();cxCr();rcr();rld();rof();if(ST.rcid===c.id)useCur(c.id);ADV&&radv()}
 function dlCr(){if(EDI<0)return;if(!confirm("¿Eliminar "+ST.cr[EDI].n+"? Esta acción no se puede deshacer (salvo con un respaldo)."))return;var id=ST.cr[EDI].id;ST.cr.splice(EDI,1);ST.ex.forEach(function(x){if(x.d===id)x.d=""});if(ST.rcid===id){ST.rcid="";$("rcm").textContent=""}save();cxCr();rcr();rld();rof();rcalc();ADV&&radv()}
 /* --- Extras --- */
@@ -901,7 +917,7 @@ function refreshAll(){var q=QUIET;QUIET=true;fill();fillR();rcr();rah();rld();if
 CF.forEach(function(k){if(CN[k]&&k!=="tt"&&k!=="pd")$("c_"+k).addEventListener("input",function(){this.value=dots(this.value)})});
 ["a_v","a_i","x_v"].forEach(function(k){$(k).addEventListener("input",function(){this.value=dots(this.value)})});
 ["g_f","g_pl","g_c","g_s"].forEach(function(k){$(k).addEventListener("change",stAmg)});
-trini();$("cts").innerHTML=inS("ct_s");fill();rinit();rcr();rah();rld();rsync();SAVED=cmpJ();QUIET=false;
+trini();$("cts").innerHTML=inS("ct_s");sInit();fill();rinit();rcr();rah();rld();rsync();SAVED=cmpJ();QUIET=false;
 if(SS)syncNow(false);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("service-worker.js").catch(function(){})})}
 </script>

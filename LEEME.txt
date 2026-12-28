@@ -1,7 +1,7 @@
-Simulador de crédito v8 - cómo actualizarlo en GitHub Pages
+Simulador de crédito v9 - cómo actualizarlo en GitHub Pages
 
 NOVEDADES
-- Créditos con varias tasas: una cuota para cada periodo, cada una con su propio seguro.
+- El seguro muestra cuánto es en pesos al escribirlo y avisa si parece equivocado.
 
 ACTUALIZAR
 1. Copia tu respaldo (sección Respaldo) y guárdalo en Notas.
