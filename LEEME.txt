@@ -1,6 +1,7 @@
-Simulador de crédito v9 - cómo actualizarlo en GitHub Pages
+Simulador de crédito v10 - cómo actualizarlo en GitHub Pages
 
 NOVEDADES
+- Borra los créditos que una versión anterior dejó en los dispositivos de otras personas.
 - El seguro muestra cuánto es en pesos al escribirlo y avisa si parece equivocado.
 
 ACTUALIZAR
